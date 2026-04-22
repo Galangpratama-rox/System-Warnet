@@ -1,5 +1,6 @@
 import mysql.connector
 import hashlib
+import time
 
 try :
     mydb = mysql.connector.connect(
@@ -30,16 +31,19 @@ def register():
         sql = ("INSERT INTO users (username, password, telepon) VALUES(%s,%s,%s)")
         val = (username, hash_password, no_telepon)
         mycursor.execute(sql,val)
+        mydb.commit()
     else :
         print("Username Telah Digunakan!")
 
 def login():
     username = str(input("Masukkan Username : "))
     password = str(input("Masukkan Password : "))
+    hash_password = hashlib.sha256(password.encode()).hexdigest()
     sql = ("SELECT * FROM users WHERE username = %s AND password = %s")
-    values = (username, password)
+    values = (username, hash_password)
     mycursor.execute(sql,values)
     data = mycursor.fetchone()
+    mycursor.fetchall()
 
     if data is None:
         print("Username atau password salah")
@@ -53,6 +57,7 @@ def login():
 username = ""
 running = True
 menu_login = False
+harga = 5000
 while running:
     print("|==========================|")
     print("|   SISTEM WARNET GALANG   |")
@@ -83,10 +88,13 @@ while running:
 
     while menu_login:
         print("|======================|")
+        print("|      MENU USER       |")
+        print("|======================|")
         print("|1. Top Up Saldo       |")
         print("|2. Mulai Warnet       |")
         print("|3. Cek Saldo          |")
-        print("|4. Log out            |")
+        print("|4. Riwayat            |")
+        print("|5. Log out            |")
         print("|======================|")
         option_user = int(input("Masukkan Pilihan : "))
         if option_user == 1:
@@ -107,7 +115,26 @@ while running:
             mycursor.execute(sql, value)
             mydb.commit()
         elif option_user == 2:
-            print("Program Kosong")
+            #Logic Start
+            sql = ("SELECT * FROM users WHERE username = %s")
+            val = (username,)
+            mycursor.execute(sql,val)
+            data = mycursor.fetchone()
+            saldo = data[4]
+            mycursor.fetchall()
+            if saldo < 4000:
+                print("Saldo Tidak Cukup!!")
+            else:
+                print("Warnet Dimulai!")
+                waktu_mulai = time.time()
+                input("Enter jika sudah selesai : ")
+                waktu_berakhir = time.time()
+                durasi = (int(waktu_mulai - waktu_berakhir )/60 )
+                total_biaya = durasi * harga
+
+                print(f"Durasi {durasi}")
+                print(f"Harga {total_biaya}")
+
         elif option_user == 3 :
             sql = ("SELECT * FROM users WHERE username = %s")
             value = (username,)
@@ -117,5 +144,7 @@ while running:
             print("Sisal Saldo Anda : ",sisa_saldo)
             mycursor.fetchall()
         elif option_user == 4:
+            print("")
+        elif option_user == 5:
             print("0Logout")
             menu_login = False
