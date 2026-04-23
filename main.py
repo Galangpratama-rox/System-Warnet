@@ -6,7 +6,7 @@ try :
     mydb = mysql.connector.connect(
         host = "localhost",
         user = "root",
-        password = "Viona123",
+        password = "------",
         database = "dbwarnet"
     )
 except mysql.connector.Error as err:
